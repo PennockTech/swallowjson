@@ -175,13 +175,19 @@ func TestUnmarshalFailsCorrectlyBadJSON(t *testing.T) {
 		{"foxtrot", "invalid character 'o' in literal false (expecting 'a')", nil},
 		{"[]", `swallowjson: not given a struct in the raw stream: expected '{' got "["`, nil},
 		{`{"foo": 42}`, "json: cannot unmarshal number into Go value of type string", nil},
-		{`{ 42: "foo"}`, "invalid character '4' looking for beginning of object key string",
-			[]string{
-				"invalid character '4' ",
-				"invalid character '4'",
-			}},
-		{`{"foo", 42}`, "invalid character ',' after object key", []string{"expected colon after object key"}},
-		{`{`, "unexpected end of JSON input", []string{"EOF"}},
+		{`{ 42: "foo"}`, "invalid character '4' looking for beginning of object key string", []string{
+			"object member name must be a string", // when implemented on top of v2 API
+			"invalid character '4' ",
+			"invalid character '4'",
+		}},
+		{`{"foo", 42}`, "invalid character ',' after object key", []string{
+			"invalid character ',' after object key", // when implemented on top of v2 API
+			"expected colon after object key",
+		}},
+		{`{`, "unexpected end of JSON input", []string{
+			"unexpected end of JSON input", // when implemented on top of v2 API
+			"EOF",
+		}},
 	} {
 		err := json.Unmarshal([]byte(entry.bad), &f)
 		if err == nil {

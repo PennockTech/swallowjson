@@ -115,7 +115,7 @@ jobs:
 
       - name: Go build & test
         env:
-          COVER_PROFILE_DIR: "{{ runner.temp }}"
+          COVER_PROFILE_DIR: "${{ runner.temp }}"
         run: |
           go build ./...
           go test -v -coverprofile=${COVER_PROFILE_DIR:?}/profile.cov ./...
