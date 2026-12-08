@@ -22,9 +22,13 @@ permissions: {}
   # Which API calls need which permissions at what level, listed at:
   #   <https://docs.github.com/en/rest/reference/permissions-required-for-github-apps>
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
+    name: Test
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -110,9 +114,11 @@ jobs:
 #       if: matrix.canonical
 
       - name: Go build & test
+        env:
+          COVER_PROFILE_DIR: "{{ runner.temp }}"
         run: |
           go build ./...
-          go test -v -coverprofile=${{ runner.temp }}/profile.cov ./...
+          go test -v -coverprofile=${COVER_PROFILE_DIR:?}/profile.cov ./...
 
       - name: Send coverage
         uses: shogo82148/actions-goveralls@548a2a7896df420c38df648845a5525a33f82585 # v1.11.5
@@ -124,6 +130,7 @@ jobs:
 
   finish:
     needs: test
+    name: Send notifications
     runs-on: ubuntu-latest
     steps:
 
