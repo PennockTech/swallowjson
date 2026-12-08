@@ -8,6 +8,18 @@ swallowjson
 The `swallowjson` Golang library provides a simple-to-use support function to
 use to implement an interface method in your type, to aid in JSON decoding.
 
+-----
+
+Note: with Go 1.27 onwards, this is now obsolete, even without switching to
+the v2 API (acknowledged in docs from 1.27.5 onwards).  You can now use the
+`embed` option on a struct field tag for a map type and have it automatically
+swallow any keys not explicitly declared already.
+
+This module remains suitable for Go 1.26, but will be marked archived on
+GitHub sometime after Go 1.28 has been released.
+
+-----
+
 When decoding JSON into a struct, the default Golang handling is to discard
 the JSON fields encountered which have not been declared as struct fields.
 The `UnmarshalWith` function lets you implement the `UnmarshalJSON` method as
